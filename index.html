@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy Birthday Sayang!</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Dancing+Script:wght@700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+    <!-- Plugins -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --pink-main: #ff8fab;
+            --pink-soft: #ffe5ec;
+            --gold: #fbbf24;
+            --dark: #0f172a;
+            --glass: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--dark);
+            background-image: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+            color: white;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- Container Utama --- */
+        .wrapper {
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            z-index: 10;
+        }
+
+        .hidden { display: none !important; }
+
+        /* --- Animasi Kue --- */
+        .cake-container {
+            position: relative;
+            margin: 40px auto;
+            width: 160px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .cake-container:hover { transform: scale(1.1); }
+        
+        .cake-tier {
+            background: var(--pink-main);
+            border-radius: 10px 10px 4px 4px;
+            margin: 0 auto;
+            position: relative;
+            box-shadow: inset 0 -5px rgba(0,0,0,0.1);
+        }
+        .tier-top { width: 100px; height: 50px; background: var(--pink-soft); }
+        .tier-mid { width: 140px; height: 60px; margin-top: -5px; }
+        
+        .candle {
+            width: 10px; height: 30px;
+            background: #f87171;
+            margin: 0 auto;
+            position: relative;
+            border-radius: 4px;
+        }
+        .flame {
+            width: 12px; height: 18px;
+            background: orange;
+            border-radius: 50% 50% 20% 20%;
+            position: absolute;
+            top: -20px; left: -1px;
+            animation: flicker 0.1s infinite alternate;
+            box-shadow: 0 0 15px orange;
+        }
+
+        @keyframes flicker {
+            from { transform: scale(1); opacity: 0.9; }
+            to { transform: scale(1.2); opacity: 1; }
+        }
+
+        /* --- Animasi Kado --- */
+        .gift-box {
+            width: 120px; height: 100px;
+            background: #ef4444;
+            margin: 40px auto;
+            position: relative;
+            cursor: pointer;
+            animation: shake 1.5s infinite;
+            border-radius: 8px;
+        }
+        .gift-box::before {
+            content: '';
+            position: absolute;
+            width: 20px; height: 100%;
+            background: var(--gold);
+            left: 50%; transform: translateX(-50%);
+        }
+        .gift-lid {
+            width: 140px; height: 30px;
+            background: #dc2626;
+            position: absolute;
+            top: -10px; left: -10px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: rotate(0); }
+            10%, 30%, 50% { transform: rotate(5deg); }
+            20%, 40%, 60% { transform: rotate(-5deg); }
+        }
+
+        /* --- Foto --- */
+        .photo-frame {
+            width: 220px; height: 220px;
+            margin: 20px auto;
+            border: 6px solid white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            transform: scale(0);
+            transition: 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .photo-frame.show { transform: scale(1); }
+        .photo-frame img { width: 100%; height: 100%; object-fit: cover; }
+
+        .final-photo { width: 200px; height: 260px; }
+
+        /* --- Teks & Tombol --- */
+        h1, h2 { font-family: 'Dancing Script', cursive; margin-bottom: 15px; }
+        .typing { font-family: 'Caveat', cursive; font-size: 1.8rem; min-height: 80px; }
+        
+        .btn {
+            background: var(--pink-main);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(255, 143, 171, 0.4);
+        }
+        .btn:hover { transform: translateY(-3px); background: #ff7597; }
+
+        /* --- Background Hearts --- */
+        .heart {
+            position: fixed;
+            color: rgba(255, 143, 171, 0.3);
+            font-size: 20px;
+            user-select: none;
+            z-index: -1;
+            animation: float 5s linear forwards;
+        }
+        @keyframes float {
+            to { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- Media Queries (PC & Mobile) --- */
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            .typing { font-size: 1.5rem; }
+            .photo-frame { width: 180px; height: 180px; }
+            .btn { width: 100%; padding: 15px; }
+        }
+
+        @media (min-width: 1024px) {
+            h1 { font-size: 3.5rem; }
+            .typing { font-size: 2.2rem; }
+            .wrapper { padding: 40px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- GANTI URL LAGU DI SINI -->
+    <audio id="bgMusic" loop>
+        <source src="yung kai - blue (Lyrics).mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="wrapper">
+        <!-- STAGE 1: KUE -->
+        <div id="stage1">
+            <h1>Halo Sayang... ✨</h1>
+            <p style="margin-bottom: 10px; opacity: 0.8;">Ada kejutan kecil buat kamu, klik kuenya!</p>
+            <div class="cake-container" onclick="startStory()">
+                <div class="candle"><div class="flame"></div></div>
+                <div class="cake-tier tier-top"></div>
+                <div class="cake-tier tier-mid"></div>
+                <p style="color: var(--pink-main); font-weight: bold; margin-top: 10px;">TAP ME</p>
+            </div>
+        </div>
+
+        <!-- STAGE 2: KATA-KATA -->
+        <div id="stage2" class="hidden">
+            <div id="typewriter" class="typing"></div>
+            <button id="nextBtn" class="btn hidden" onclick="goStage3()">Lihat Hadiah 🎁</button>
+        </div>
+
+        <!-- STAGE 3: KADO -->
+        <div id="stage3" class="hidden">
+            <h2>Buka kadonya dong...</h2>
+            <div class="gift-box" onclick="openGift()">
+                <div class="gift-lid"></div>
+            </div>
+        </div>
+
+        <!-- STAGE 4: FOTO PENYAYANG -->
+        <div id="stage4" class="hidden">
+        <h2 style="font-size: 1.5rem;">Ini orang yang paling sayang sama Papi... ❤️
+            <div class="photo-frame" id="frame1">
+                <!-- GANTI DENGAN FOTO KAMU -->
+                <img src="encempapa.jpeg" alt="Pengirim">
+            </div>
+            <button class="btn" onclick="goStage5()">Lanjut ➜</button>
+        </div>
+
+        <!-- STAGE 5: YAKIN? -->
+        <div id="stage5" class="hidden">
+            <h1 style="color: var(--gold);">Yakin mau lanjut? 🤔</h1>
+            <p>Mungkin setelah ini ada kejutan lebih besar...</p>
+            <button class="btn" onclick="goFinal()">Yakin Banget!</button>
+        </div>
+
+        <!-- STAGE FINAL -->
+        <div id="stageFinal" class="hidden">
+            <h1 style="color: var(--gold); font-size: 2.5rem;">Happy Birthday, Papa! 🎉</h1>
+            <div class="photo-frame show final-photo">
+                <!-- GANTI DENGAN FOTO COWO ULTAH -->
+                <img src="papa.jpeg" alt="Birthday Boy">
+            </div>
+            <p id="wishText" style="margin-top: 15px; font-size: 0.95rem; line-height: 1.6;"></p>
+            <button class="btn" onclick="location.reload()" style="background: var(--gold);">Ulangi Kebahagiaan</button>
+        </div>
+    </div>
+
+    <script>
+        const bgMusic = document.getElementById('bgMusic');
+        const typingElement = document.getElementById('typewriter');
+
+        function startStory() {
+            bgMusic.play().catch(() => console.log("Music need interaction"));
+            document.getElementById('stage1').classList.add('hidden');
+            document.getElementById('stage2').classList.remove('hidden');
+            
+            typeText("Hai Papa... ✨\nSelamat bertambah usia ya.\nSemoga semua mimpimu jadi nyata.\nKami punya sesuatu buat Papa...", 0, () => {
+                document.getElementById('nextBtn').classList.remove('hidden');
+            });
+        }
+
+        function typeText(text, i, callback) {
+            if (i < text.length) {
+                if(text.charAt(i) === '\n') {
+                    typingElement.innerHTML += '<br>';
+                } else {
+                    typingElement.innerHTML += text.charAt(i);
+                }
+                setTimeout(() => typeText(text, i + 1, callback), 100);
+            } else {
+                callback();
+            }
+        }
+
+        function goStage3() {
+            document.getElementById('stage2').classList.add('hidden');
+            document.getElementById('stage3').classList.remove('hidden');
+        }
+
+        function openGift() {
+            Swal.fire({
+                title: 'Membuka Kejutan...',
+                background: '#1e293b',
+                color: '#fff',
+                timer: 1500,
+                showConfirmButton: false,
+                didOpen: () => { Swal.showLoading(); }
+            }).then(() => {
+                document.getElementById('stage3').classList.add('hidden');
+                document.getElementById('stage4').classList.remove('hidden');
+                setTimeout(() => document.getElementById('frame1').classList.add('show'), 100);
+            });
+        }
+
+        function goStage5() {
+            document.getElementById('stage4').classList.add('hidden');
+            document.getElementById('stage5').classList.remove('hidden');
+        }
+
+        function goFinal() {
+            document.getElementById('stage5').classList.add('hidden');
+            document.getElementById('stageFinal').classList.remove('hidden');
+            
+            const wish = "Selamat ulang tahun, Papa 🤍 Terima kasih atas setiap pengorbanan, doa, dan kerja keras Papa untuk keluarga. Papa selalu menjadi sosok kuat yang mengajarkan arti tanggung jawab dan ketulusan. Doa kami selalu menyertai Papa dalam setiap langkah dan usaha. Semoga Papa selalu sehat, diberi umur panjang, dan hati yang tenang. Kami bangga, bersyukur, dan sangat menyayangi Papa 🤍🎂. Level Up! 🎂🎈";
+            document.getElementById('wishText').innerText = wish;
+
+            // Selebrasi Confetti
+            var duration = 15 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            function randomInRange(min, max) { return Math.random() * (max - min) + min; }
+
+            var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) return clearInterval(interval);
+                var particleCount = 50 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+        }
+
+        // Animasi Hati Melayang
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.top = '100vh';
+            heart.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 5000);
+        }
+        setInterval(createHeart, 300);
+    </script>
+</body>
+</html>
